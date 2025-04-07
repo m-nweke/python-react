@@ -1,25 +1,26 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
+from models.base import Base, engine
+from routes import general
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    print("📦 Creating database tables (if not exists)...")
+    Base.metadata.create_all(bind=engine)
+    yield
+    # Optionally: close DB connections or cleanup
 
-# Allow Vite dev server origin (default is http://localhost:5173)
-origins = [
-    "http://localhost:5173",
-]
+app = FastAPI(lifespan=lifespan)
 
+# CORS for frontend
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,  # Can also use ["*"] during dev
+    allow_origins=["http://localhost:5173"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-@app.get("/")
-async def root():
-    return {"message": "Hello World"}
 
-
-@app.get("/hello/{name}")
-async def say_hello(name: str):
-    return {"message": f"Hello {name}"}
+# Register routes
+app.include_router(general.router)
