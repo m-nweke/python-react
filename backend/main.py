@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from models.base import Base, engine
-from routes import general
+from routes import general, users, transactions
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -24,3 +24,5 @@ app.add_middleware(
 
 # Register routes
 app.include_router(general.router)
+app.include_router(users.router)
+app.include_router(transactions.router)
