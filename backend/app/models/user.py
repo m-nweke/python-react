@@ -43,7 +43,7 @@ class User(UUIDPrimaryKey, TimestampMixin, db.Model):
     )
     email: Mapped[str] = mapped_column(String(254), nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
-    full_name: Mapped[str] = mapped_column(String(120), nullable=True)
+    full_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
     role: Mapped[Role] = mapped_column(
         Enum(Role, name="user_role", values_callable=lambda e: [m.value for m in e]),
         nullable=False,
